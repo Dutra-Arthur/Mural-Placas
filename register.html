@@ -11,54 +11,15 @@
     <section class="login-container">
       <article class="login-panel">
         <div class="login-header">
-          <h1>Criar Cadastro</h1>
-          <p>Cadastre um usuário administrador para gerenciar o mural.</p>
+          <h1>Cadastro administrativo</h1>
+          <p>O cadastro público está desativado. Contas são provisionadas pelo responsável do projeto e precisam usar o e-mail autorizado e verificado.</p>
         </div>
 
-        <form id="registerForm" class="login-form">
-          <label class="input-group">
-            <span>E-mail</span>
-            <input type="email" id="email" placeholder="Digite o e-mail" required autocomplete="username" autofocus />
-          </label>
-
-          <label class="input-group">
-            <span>Senha</span>
-            <div class="password-field">
-              <input type="password" id="senha" placeholder="Digite a senha" required autocomplete="new-password" />
-              <button type="button" id="toggleSenha" class="toggle-password">Mostrar</button>
-            </div>
-          </label>
-
-          <label class="input-group">
-            <span>Confirme a senha</span>
-            <div class="password-field">
-              <input type="password" id="senhaConfirmacao" placeholder="Repita a senha" required autocomplete="new-password" />
-              <button type="button" id="toggleSenhaConfirmacao" class="toggle-password">Mostrar</button>
-            </div>
-          </label>
-
-          <label class="input-group">
-            <span>Chave de administrador</span>
-            <div class="password-field">
-              <input type="password" id="adminKey" placeholder="Digite a chave secreta" required autocomplete="one-time-code" />
-              <button type="button" id="toggleAdminKey" class="toggle-password">Mostrar</button>
-            </div>
-          </label>
-
-          <div class="form-actions">
-            <button type="submit" id="cadastrarBotao">Cadastrar</button>
-          </div>
-
-          <div id="errorMessage" class="error-message"></div>
-        </form>
-
         <div class="login-footer">
-          <a href="login.html" class="secondary-link">Já tem conta? Entrar</a>
+          <a href="login.html" class="secondary-link">Voltar ao login</a>
         </div>
       </article>
     </section>
   </main>
-
-  <script type="module" src="register.js"></script>
 </body>
 </html>

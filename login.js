@@ -1,5 +1,5 @@
-import { auth } from "./firebase.js";
-import { signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import { auth, ADMIN_EMAIL, isAdminUser } from "./firebase.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 
 const loginForm = document.getElementById("loginForm");
 const emailInput = document.getElementById("email");
@@ -16,7 +16,6 @@ loginForm.addEventListener("submit", async (event) => {
 
   try {
     await signInWithEmailAndPassword(auth, email, senha);
-    window.location.href = redirectTarget;
   } catch (error) {
     errorMessage.textContent = "E-mail ou senha incorretos. Tente novamente.";
     senhaInput.value = "";
@@ -30,8 +29,25 @@ toggleSenhaButton.addEventListener("click", () => {
   toggleSenhaButton.textContent = isVisible ? "Mostrar" : "Ocultar";
 });
 
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    window.location.href = redirectTarget;
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return;
+
+  if (user.email?.toLowerCase() === ADMIN_EMAIL && !user.emailVerified) {
+    try {
+      await sendEmailVerification(user);
+      errorMessage.textContent = "Confirme o endereço pelo link enviado ao e-mail antes de acessar o painel.";
+    } catch (error) {
+      errorMessage.textContent = "Confirme o e-mail pelo Firebase Authentication antes de acessar o painel.";
+    }
+    await signOut(auth);
+    return;
   }
+
+  if (!isAdminUser(user)) {
+    errorMessage.textContent = "Esta conta não está autorizada para acessar o painel.";
+    await signOut(auth);
+    return;
+  }
+
+  window.location.href = redirectTarget;
 });

@@ -1,4 +1,4 @@
-import { auth, db } from "./firebase.js";
+import { auth, db, isAdminUser } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import {
   collection,
@@ -8,6 +8,10 @@ import {
   deleteDoc,
   doc,
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+import {
+  deleteObject,
+  refFromURL,
+} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js";
 
 const mural = document.getElementById("mural");
 const placasCount = document.getElementById("placasCount");
@@ -282,6 +286,13 @@ async function removerPlaca(id) {
 
   try {
     await deleteDoc(doc(db, PLACAS_COLLECTION, id));
+    if (placa.imageData?.startsWith("https://firebasestorage.googleapis.com/")) {
+      try {
+        await deleteObject(refFromURL(placa.imageData));
+      } catch (storageError) {
+        console.warn("A placa foi removida, mas a imagem não pôde ser excluída do Storage:", storageError);
+      }
+    }
   } catch (error) {
     console.error("Erro ao remover placa do Firestore:", error);
     alert("Não foi possível remover a placa no momento.");
@@ -318,7 +329,7 @@ if (filtrosPlacas) {
 }
 
 onAuthStateChanged(auth, (user) => {
-  usuarioAutenticado = Boolean(user);
+  usuarioAutenticado = isAdminUser(user);
   renderizarMural();
 });
 

@@ -29,11 +29,12 @@ PARA A PRESERVAÇÃO DO ACERVO FÍSICO E DA MEMÓRIA ACADÊMICA}
   Oliveira. Its objective is to develop a web portfolio for cataloging and
   consulting the plaques. The applied, qualitative study combines functional
   inspection with a heuristic evaluation based on Nielsen. The prototype
-  provides a public gallery, an authenticated administrative area, and records
-  stored in Cloud Firestore. The inspection confirmed public display and
+  provides a public gallery, an administrator area restricted to a verified
+  allowlisted account, metadata stored in Cloud Firestore, and images stored in
+  Firebase Storage. The inspection confirmed public display and
   interactive name lists and image enlargement; it also identified that the
-  filtered search proposed in the research project is not yet implemented and
-  that successful saves lack explicit confirmation. The results describe a
+  filtered search by course, class, and year is implemented, while successful
+  saves still lack explicit confirmation. The results describe a
   preliminary prototype, not user-tested effectiveness or guaranteed
   long-term digital preservation.
 \end{abstract}
@@ -46,11 +47,12 @@ PARA A PRESERVAÇÃO DO ACERVO FÍSICO E DA MEMÓRIA ACADÊMICA}
   Alves de Oliveira. O objetivo é desenvolver um portfólio web para catalogar e
   consultar essas placas. A pesquisa aplicada e qualitativa combina inspeção
   funcional e avaliação heurística baseada em Nielsen. O protótipo oferece
-  galeria pública, área administrativa autenticada e registros armazenados no
-  Cloud Firestore. A inspeção confirmou a exibição pública, as listas
-  interativas de nomes e a ampliação das imagens; também identificou que a
-  busca por curso, turma ou ano foi implementada e falta
-  confirmação explícita após salvar. Os resultados descrevem um protótipo
+  galeria pública, área administrativa restrita a uma conta autorizada com
+  e-mail verificado, metadados no Cloud Firestore e imagens no Firebase
+  Storage. A inspeção confirmou a exibição pública, as listas
+  interativas de nomes, a ampliação das imagens e a busca por curso, turma ou
+  ano. Também foi identificada a falta de confirmação explícita após salvar.
+  Os resultados descrevem um protótipo
   preliminar, não uma eficácia comprovada com usuários nem garantia de
   preservação digital de longo prazo.
 \end{resumo}
@@ -194,12 +196,13 @@ do projeto e confrontadas com os artefatos da aplicação:
 
 \subsection{Base de dados da aplicação e avaliação}
 
-Os registros são mantidos na coleção \texttt{placas} do Cloud Firestore. Cada
-documento reúne dados descritivos e a imagem da placa; consultas públicas
-recebem atualizações por escuta em tempo real. O Firebase Authentication é
-utilizado no acesso administrativo, e as regras do Firestore permitem leitura
-pública e exigem autenticação para escrita \cite{firebaseauth,firestorelisten,
-firestoresecurity}.
+Os metadados são mantidos na coleção \texttt{placas} do Cloud Firestore; as
+imagens são armazenadas como arquivos no Firebase Storage, e o documento
+contém apenas a URL de consulta. O mural recebe atualizações por escuta em
+tempo real. O acesso administrativo exige autenticação, endereço de e-mail
+verificado e correspondência com a lista de permissão. As regras do Firestore
+e do Storage repetem essa autorização no servidor
+\cite{firebaseauth,firestorelisten,firestoresecurity,firebasestorage}.
 
 A avaliação combinou inspeção funcional e avaliação heurística de Nielsen
 \cite{nielsen1993}. Na inspeção funcional, foram verificados no código e no
@@ -219,20 +222,22 @@ A aplicação é composta por quatro páginas principais: \texttt{index.html},
 que apresenta o mural público; \texttt{home.html}, que contém o painel
 administrativo; e as páginas \texttt{login.html} e \texttt{register.html},
 relacionadas à autenticação. O arquivo \texttt{firebase.js} configura o Firebase
-Authentication e o Cloud Firestore. As regras permitem leitura pública e exigem
-autenticação para escrita \cite{firestoresecurity}.
+Authentication, Cloud Firestore e Firebase Storage. As regras permitem leitura
+pública, mas restringem escrita e gerenciamento de arquivos ao administrador
+com e-mail verificado e autorizado \cite{firestoresecurity,firebasestorage}.
 
-Cada documento da coleção \texttt{placas} reúne a imagem e dados de identificação
-da turma, período, presidente, autoridades, homenagens, comissão de formatura e
-formandos. A Figura~\ref{fig:arquitetura} resume os fluxos principais, e a
+Cada documento da coleção \texttt{placas} reúne dados de identificação da
+turma, período, presidente, autoridades, homenagens, comissão de formatura,
+formandos e a URL da imagem correspondente. O arquivo da imagem fica no Firebase
+Storage. A Figura~\ref{fig:arquitetura} resume os fluxos principais, e a
 Tabela~\ref{tab:fields} apresenta os campos registrados.
 
 \begin{figure}[ht]
 \centering
 \fbox{\parbox{0.85\textwidth}{\centering
-Visitante $\rightarrow$ mural público $\rightarrow$ Cloud Firestore\\[4pt]
-Administrador $\rightarrow$ painel $\rightarrow$ Firebase Authentication\\[4pt]
-Painel administrativo $\rightarrow$ registros de placas $\rightarrow$ Cloud Firestore}}
+Visitante $\rightarrow$ mural público $\rightarrow$ Firestore e Storage\\[4pt]
+Administrador autorizado $\rightarrow$ painel $\rightarrow$ Authentication\\[4pt]
+Painel $\rightarrow$ metadados no Firestore e imagens no Storage}}
 \caption{Componentes e fluxos principais da aplicação.}
 \label{fig:arquitetura}
 \end{figure}
@@ -269,36 +274,37 @@ O arquivo \texttt{mural.js} consulta a coleção \texttt{placas} e recebe
 atualizações por \texttt{onSnapshot}. Os registros são ordenados pela data de
 atualização e apresentados em cartões. As listas de professores homenageados,
 comissão e formandos são recolhíveis; a imagem pode ser ampliada em um diálogo.
-Usuários autenticados recebem controles de edição e remoção. O mural também
+O administrador autorizado recebe controles de edição e remoção. O mural também
 possui campo de busca textual e seletores de curso e ano/semestre. Os filtros
 combinam texto com nome do curso, turma e período, atualizam o conjunto exibido
 sem nova consulta ao servidor e mostram a quantidade de resultados. A consulta
 do mural em tempo real é fornecida pelo listener do Firestore
 \cite{firestorelisten}.
 
-O arquivo \texttt{index.js} gerencia o formulário administrativo. O cadastro
-valida campos obrigatórios e cria ou atualiza documentos. Imagens selecionadas
-são redimensionadas e convertidas no navegador para JPEG antes do envio,
-reduzindo o risco de ultrapassar o limite por documento do Firestore
-\cite{firestorequotas}. A aplicação também tenta migrar registros legados da
-chave \texttt{muralPlacasData} no \texttt{localStorage} quando a coleção está
-vazia.
+O arquivo \texttt{index.js} gerencia o formulário administrativo. As imagens
+selecionadas são redimensionadas e convertidas no navegador para JPEG, enviadas
+ao Firebase Storage, e o documento Firestore guarda somente a URL do arquivo.
+Essa separação evita incorporar os bytes da imagem aos documentos, reduzindo
+seu tamanho e o volume transferido em consultas \cite{firestorequotas,
+firebasestorage}. A interface administrativa também oferece uma ação para
+migrar imagens antigas codificadas em data URLs para o Storage; a migração
+atualiza o campo de imagem no documento após o envio do arquivo.
 
-Apesar da compressão, a imagem continua incorporada ao documento como URL de
-dados. Para acervos maiores, recomenda-se armazenar os arquivos em serviço de
-objetos e manter no Firestore apenas a referência, além de estabelecer rotinas
-de cópia de segurança e preservação.
+A aplicação ainda migra registros legados de texto da chave
+\texttt{muralPlacasData} no \texttt{localStorage} quando a coleção está vazia.
+Para preservação de longo prazo, a instituição ainda precisa definir rotinas
+de cópia de segurança, retenção e gestão dos arquivos.
 
 \subsection{Autenticação e proteção de dados}
 
-O sistema utiliza Firebase Authentication para o login e o cadastro. A chave
-administrativa definida no JavaScript do cliente pode ser inspecionada e, por
-isso, não constitui mecanismo robusto de autorização. As regras do Firestore
-são a camada efetiva que exige autenticação para operações de escrita; as
-permissões atuais permitem que qualquer usuário autenticado altere os registros.
-Como as placas podem conter nomes e imagens de pessoas, a publicação deve
-considerar finalidade e proteção dos dados pessoais, conforme a legislação
-brasileira \cite{brasil2018}.
+O login é realizado pelo Firebase Authentication. O cadastro público foi
+removido da interface, e uma função de bloqueio de criação rejeita endereços
+fora da lista administrativa autorizada. As regras do Firestore e do Storage
+exigem que a conta autorizada tenha e-mail verificado, restringindo no servidor
+as operações de escrita, upload e exclusão. Essa configuração é independente
+dos controles visuais do cliente. Como as placas podem conter nomes e imagens
+de pessoas, a publicação deve considerar finalidade e proteção dos dados
+pessoais, conforme a legislação brasileira \cite{brasil2018}.
 
 \section{Resultados e discussão}
 
@@ -354,32 +360,33 @@ medições de desempenho ou validação sistemática em diferentes navegadores e
 dispositivos. Portanto, os resultados não permitem concluir sobre a experiência
 de usuários reais ou a eficácia da aplicação em escala institucional.
 
-A chave administrativa no cliente não restringe efetivamente a criação de
-contas, e as regras atuais permitem que qualquer usuário autenticado altere
-qualquer placa. Além disso, imagens codificadas nos documentos podem aumentar a
-transferência de dados e atingir limites do Firestore. Essas condições precisam
-ser revistas antes de uma implantação institucional mais ampla.
+O bloqueio de cadastro depende da ativação do Firebase Authentication com
+Identity Platform e do deploy da função; as regras de Firestore e Storage
+também precisam ser publicadas para que a proteção seja aplicada no projeto
+remoto. A lista atual contempla uma conta administrativa e deve ser atualizada
+de forma controlada caso a instituição adote outros responsáveis. A leitura
+pública dos registros e arquivos é necessária ao mural, mas exige autorização
+institucional para divulgação. As imagens existentes em data URLs permanecem
+nos documentos até a execução da migração assistida para o Storage; novos
+uploads são separados do Firestore.
 
 \section{Conclusão}
 
 Este artigo converteu o projeto de pesquisa em um relato do protótipo de
 portfólio digital de placas de formatura da UESPI. A solução reúne consulta
-pública, gerenciamento administrativo autenticado, persistência no Firestore e
-visualização ampliada das imagens. A avaliação heurística e a inspeção
-funcional indicaram que esses recursos apoiam a organização inicial do acervo,
-e incorporou a busca filtrada por curso, turma e ano. Não foram realizadas
-avaliações com participantes nem testes
-sistemáticos de desempenho, responsividade ou compatibilidade; por isso, os
-resultados não permitem concluir sobre a experiência de usuários ou a eficácia
-da preservação a longo prazo.
+pública, busca por curso, turma e período, gerenciamento administrativo
+restrito, metadados no Firestore e imagens no Storage. A análise heurística e a
+inspeção funcional indicaram que esses recursos apoiam a organização e a
+consulta inicial do acervo, mas não substituem testes com usuários nem
+estratégias institucionais de preservação digital.
 
-Como continuidade, recomenda-se implementar filtros por curso, turma e ano;
-realizar testes de compatibilidade e responsividade; conduzir avaliação com
-usuários; aperfeiçoar as regras de acesso e o cadastro administrativo; e
-transferir imagens para armazenamento de arquivos com rotinas de cópia de
-segurança. Essas etapas aproximariam o sistema dos objetivos completos do
-projeto e fortaleceriam sua utilização como instrumento de acesso à memória
-acadêmica.
+A proteção contra cadastros e alterações indevidos foi implementada em regras
+e função de bloqueio, mas depende de ativação e publicação no projeto Firebase
+para ser efetiva em produção. As imagens previamente armazenadas como data URLs
+precisam ser migradas pela ferramenta administrativa. Como continuidade,
+recomendam-se testes com usuários, avaliação de acessibilidade e desempenho,
+revisão institucional das permissões de leitura pública e rotinas de backup e
+preservação dos arquivos.
 
 \bibliographystyle{sbc}
 \bibliography{tcc_mural_placas}

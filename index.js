@@ -1,14 +1,21 @@
-﻿import { auth, db } from "./firebase.js";
+﻿import { auth, db, storage, isAdminUser } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import {
   collection,
-  addDoc,
   getDocs,
   query,
   orderBy,
   updateDoc,
   doc,
+  setDoc,
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+import {
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL,
+  deleteObject,
+  refFromURL,
+} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js";
 
 const placaForm = document.getElementById("placaForm");
 const placaIdField = document.getElementById("placaId");
@@ -31,6 +38,7 @@ const oradora = document.getElementById("oradora");
 const juramentista = document.getElementById("juramentista");
 const formandos = document.getElementById("formandos");
 const limparBotao = document.getElementById("limparBotao");
+const migrarImagensBotao = document.getElementById("migrarImagensBotao");
 const STORAGE_KEY = "muralPlacasData";
 const PLACAS_COLLECTION = "placas";
 const MAX_IMAGE_BYTES = 350 * 1024;
@@ -39,15 +47,26 @@ const MIN_IMAGE_DIMENSION = 320;
 
 let placas = [];
 let currentImageData = "";
+let currentImageBlob = null;
+let currentImagePreviewUrl = "";
 let isEditing = false;
+let redirecionandoAcesso = false;
 
 // Verificar autenticação
 function verificarAutenticacao() {
-  onAuthStateChanged(auth, (user) => {
-    if (!user) {
-      alert("Acesso restrito. Por favor, faça login como administrador.");
+  onAuthStateChanged(auth, async (user) => {
+    if (redirecionandoAcesso) return;
+
+    if (!user || !isAdminUser(user)) {
+      redirecionandoAcesso = true;
+      alert("Acesso administrativo restrito à conta autorizada com e-mail verificado.");
+      if (user) await signOut(auth);
       window.location.href = "login.html?redirect=home.html";
+      return;
     }
+
+    await carregarPlacas();
+    carregarEdicaoSeHouver();
   });
 }
 
@@ -55,6 +74,83 @@ function verificarAutenticacao() {
 async function fazerLogout() {
   await signOut(auth);
   window.location.href = "login.html";
+}
+
+async function carregarBlobDeImagem(imageData) {
+  const response = await fetch(imageData);
+  if (!response.ok) throw new Error("Não foi possível ler a imagem antiga.");
+  return response.blob();
+}
+
+async function enviarImagemParaStorage(blob, placaId) {
+  const imageId = crypto.randomUUID();
+  const imageRef = storageRef(storage, `placas/${placaId}/${imageId}.jpg`);
+  await uploadBytes(imageRef, blob, { contentType: blob.type || "image/jpeg" });
+  return { imageRef, url: await getDownloadURL(imageRef) };
+}
+
+async function prepararUrlDaImagem(imageData, imageBlob, placaId) {
+  let blob = imageBlob;
+  if (!blob && imageData?.startsWith("data:image/")) {
+    blob = await carregarBlobDeImagem(imageData);
+  }
+  if (!blob) return { url: imageData || "", imageRef: null };
+  return enviarImagemParaStorage(blob, placaId);
+}
+
+async function removerImagemDoStorage(imageUrl) {
+  if (!imageUrl?.startsWith("https://firebasestorage.googleapis.com/")) return;
+  try {
+    await deleteObject(refFromURL(imageUrl));
+  } catch (error) {
+    console.warn("Não foi possível remover a imagem antiga do Storage:", error);
+  }
+}
+
+async function migrarImagensAntigas() {
+  const snapshot = await getDocs(collection(db, PLACAS_COLLECTION));
+  const imagensAntigas = snapshot.docs.filter((placaDoc) =>
+    placaDoc.data().imageData?.startsWith("data:image/")
+  );
+
+  if (imagensAntigas.length === 0) {
+    alert("Não há imagens antigas para migrar.");
+    return;
+  }
+
+  let migradas = 0;
+  let falhas = 0;
+  migrarImagensBotao.disabled = true;
+
+  for (const [index, placaDoc] of imagensAntigas.entries()) {
+    migrarImagensBotao.textContent = `Migrando ${index + 1}/${imagensAntigas.length}`;
+    let uploadedImageRef = null;
+
+    try {
+      const blob = await carregarBlobDeImagem(placaDoc.data().imageData);
+      const uploadedImage = await enviarImagemParaStorage(blob, placaDoc.id);
+      uploadedImageRef = uploadedImage.imageRef;
+      await updateDoc(doc(db, PLACAS_COLLECTION, placaDoc.id), {
+        imageData: uploadedImage.url,
+      });
+      migradas += 1;
+    } catch (error) {
+      falhas += 1;
+      if (uploadedImageRef) {
+        try {
+          await deleteObject(uploadedImageRef);
+        } catch (cleanupError) {
+          console.warn("Não foi possível limpar o arquivo de migração:", cleanupError);
+        }
+      }
+      console.error(`Falha ao migrar a imagem da placa ${placaDoc.id}:`, error);
+    }
+  }
+
+  migrarImagensBotao.disabled = false;
+  migrarImagensBotao.textContent = "Migrar imagens antigas";
+  alert(`Migração concluída: ${migradas} imagem(ns) migrada(s), ${falhas} falha(s).`);
+  await carregarPlacas();
 }
 
 async function migrarLocalStorageParaFirestore() {
@@ -68,9 +164,12 @@ async function migrarLocalStorageParaFirestore() {
     }
 
     for (const placa of dadosAntigos) {
+      const placaRef = doc(collection(db, PLACAS_COLLECTION));
+      const imagem = await prepararUrlDaImagem(placa.imageData, null, placaRef.id);
       const { id, ...placaSemId } = placa;
-      await addDoc(collection(db, PLACAS_COLLECTION), {
+      await setDoc(placaRef, {
         ...placaSemId,
+        imageData: imagem.url,
         updatedAt: placa.updatedAt || new Date().toISOString(),
       });
     }
@@ -121,6 +220,13 @@ function atualizarPreviewImagem(source) {
   imagePreview.appendChild(img);
 }
 
+function liberarPreviewTemporaria() {
+  if (currentImagePreviewUrl) {
+    URL.revokeObjectURL(currentImagePreviewUrl);
+    currentImagePreviewUrl = "";
+  }
+}
+
 function canvasParaBlob(canvas, quality) {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -130,15 +236,6 @@ function canvasParaBlob(canvas, quality) {
         reject(new Error("Não foi possível converter a imagem."));
       }
     }, "image/jpeg", quality);
-  });
-}
-
-function blobParaDataUrl(blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error || new Error("Não foi possível ler a imagem."));
-    reader.readAsDataURL(blob);
   });
 }
 
@@ -166,7 +263,7 @@ async function otimizarImagem(file) {
       for (const quality of [0.78, 0.68, 0.58, 0.48]) {
         const blob = await canvasParaBlob(canvas, quality);
         if (blob.size <= MAX_IMAGE_BYTES) {
-          return await blobParaDataUrl(blob);
+          return blob;
         }
       }
 
@@ -181,6 +278,7 @@ async function otimizarImagem(file) {
 }
 
 function limparFormulario() {
+  liberarPreviewTemporaria();
   placaIdField.value = "";
   imagemArquivo.value = "";
   imagemUrl.value = "";
@@ -200,12 +298,14 @@ function limparFormulario() {
   juramentista.value = "";
   formandos.value = "";
   currentImageData = "";
+  currentImageBlob = null;
   isEditing = false;
   atualizarPreviewImagem("");
   document.getElementById("salvarBotao").textContent = "Salvar placa";
 }
 
 function prepararEdicao(placa) {
+  liberarPreviewTemporaria();
   placaIdField.value = placa.id;
   imagemArquivo.value = "";
   imagemUrl.value = placa.imageData || "";
@@ -225,6 +325,7 @@ function prepararEdicao(placa) {
   juramentista.value = placa.juramentista;
   formandos.value = placa.formandos;
   currentImageData = placa.imageData || "";
+  currentImageBlob = null;
   isEditing = true;
   atualizarPreviewImagem(currentImageData);
   document.getElementById("salvarBotao").textContent = "Atualizar placa";
@@ -253,13 +354,15 @@ imagemArquivo.addEventListener("change", async () => {
     return;
   }
 
-  const imagemAnterior = currentImageData;
   try {
-    currentImageData = await otimizarImagem(file);
+    const blob = await otimizarImagem(file);
+    liberarPreviewTemporaria();
+    currentImageBlob = blob;
+    currentImageData = "";
+    currentImagePreviewUrl = URL.createObjectURL(blob);
     imagemUrl.value = "";
-    atualizarPreviewImagem(currentImageData);
+    atualizarPreviewImagem(currentImagePreviewUrl);
   } catch (error) {
-    currentImageData = imagemAnterior;
     imagemArquivo.value = "";
     console.error("Erro ao processar a imagem:", error);
     alert(error?.message || "Não foi possível processar a imagem selecionada.");
@@ -268,6 +371,8 @@ imagemArquivo.addEventListener("change", async () => {
 
 imagemUrl.addEventListener("input", () => {
   const value = imagemUrl.value.trim();
+  liberarPreviewTemporaria();
+  currentImageBlob = null;
   if (!value) {
     currentImageData = "";
     atualizarPreviewImagem("");
@@ -301,46 +406,52 @@ placaForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  if (!currentImageData) {
+  if (!currentImageBlob && !currentImageData) {
     const confirmNoImage = confirm("Nenhuma imagem foi selecionada. Deseja continuar sem imagem?");
     if (!confirmNoImage) return;
   }
 
-  if (currentImageData.startsWith("data:image/") && currentImageData.length * 0.75 > MAX_IMAGE_BYTES) {
-    alert("A imagem continua muito grande. Selecione uma imagem menor ou use uma URL externa.");
-    return;
-  }
-
-  const placaData = {
-    id: placaIdField.value || "",
-    imageData: currentImageData,
-    anoSemestre: anoSemestreValue,
-    presidente: presidenteValue,
-    reitor: reitorValue,
-    diretorCampus: diretorCampusValue,
-    coordenador: coordenadorValue,
-    curso: cursoValue,
-    nomeTurma: nomeTurmaValue,
-    paraninfo: paraninfoValue,
-    patrono: patronoValue,
-    mestreAmigo: mestreAmigoValue,
-    professoresHomenageados: professoresHomenageadosValue,
-    comissaoFormatura: comissaoFormaturaValue,
-    oradora: oradoraValue,
-    juramentista: juramentistaValue,
-    formandos: formandosValue,
-    updatedAt: new Date().toISOString(),
-  };
-  const { id: placaDataId, ...dadosDaPlaca } = placaData;
+  const placaDataId = placaIdField.value;
+  const placaRef = isEditing && placaDataId
+    ? doc(db, PLACAS_COLLECTION, placaDataId)
+    : doc(collection(db, PLACAS_COLLECTION));
+  const imagemAnterior = isEditing ? currentImageData : "";
+  let uploadedImageRef = null;
 
   try {
-    if (isEditing && placaDataId) {
-      await updateDoc(doc(db, PLACAS_COLLECTION, placaDataId), dadosDaPlaca);
-      placas = placas.map((item) => (item.id === placaDataId ? { ...item, ...placaData } : item));
+    const imagem = await prepararUrlDaImagem(currentImageData, currentImageBlob, placaRef.id);
+    uploadedImageRef = imagem.imageRef;
+
+    const placaData = {
+      imageData: imagem.url,
+      anoSemestre: anoSemestreValue,
+      presidente: presidenteValue,
+      reitor: reitorValue,
+      diretorCampus: diretorCampusValue,
+      coordenador: coordenadorValue,
+      curso: cursoValue,
+      nomeTurma: nomeTurmaValue,
+      paraninfo: paraninfoValue,
+      patrono: patronoValue,
+      mestreAmigo: mestreAmigoValue,
+      professoresHomenageados: professoresHomenageadosValue,
+      comissaoFormatura: comissaoFormaturaValue,
+      oradora: oradoraValue,
+      juramentista: juramentistaValue,
+      formandos: formandosValue,
+      updatedAt: new Date().toISOString(),
+    };
+
+    await setDoc(placaRef, placaData, { merge: isEditing });
+    if (imagemAnterior && imagemAnterior !== imagem.url) {
+      await removerImagemDoStorage(imagemAnterior);
+    }
+
+    const placaSalva = { id: placaRef.id, ...placaData };
+    if (isEditing) {
+      placas = placas.map((item) => (item.id === placaRef.id ? placaSalva : item));
     } else {
-      const novoDoc = await addDoc(collection(db, PLACAS_COLLECTION), dadosDaPlaca);
-      placaData.id = novoDoc.id;
-      placas = [{ ...placaData }, ...placas];
+      placas = [placaSalva, ...placas];
     }
 
     limparFormulario();
@@ -350,14 +461,23 @@ placaForm.addEventListener("submit", async (event) => {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   } catch (error) {
-    console.error("Erro ao salvar placa no Firestore:", error);
+    if (uploadedImageRef) {
+      try {
+        await deleteObject(uploadedImageRef);
+      } catch (cleanupError) {
+        console.warn("Não foi possível remover o upload incompleto:", cleanupError);
+      }
+    }
+    console.error("Erro ao salvar placa no Firebase:", error);
     const codigoErro = error?.code || "desconhecido";
     const mensagensErro = {
-      "permission-denied": "O Firestore negou a gravação. Verifique se as regras foram publicadas e se sua conta está autenticada.",
+      "permission-denied": "O Firebase negou a gravação. Verifique se as regras foram publicadas e se sua conta autorizada está autenticada e verificada.",
+      "storage/unauthorized": "O Storage negou o envio. Verifique se as regras de Storage foram publicadas e se sua conta está autorizada.",
+      "storage/quota-exceeded": "O limite de armazenamento do Firebase Storage foi atingido.",
       unauthenticated: "Sua sessão não está autenticada. Entre novamente e tente salvar.",
-      "resource-exhausted": "O documento ultrapassou um limite do Firestore. Se você anexou uma imagem, tente uma imagem menor.",
-      "invalid-argument": "O Firestore recebeu dados inválidos ou um documento muito grande. Confira os campos e o tamanho da imagem.",
-      unavailable: "O Firestore está temporariamente indisponível. Verifique a conexão e tente novamente.",
+      "resource-exhausted": "O limite do Firestore foi atingido. Verifique os dados do registro.",
+      "invalid-argument": "O Firebase recebeu dados inválidos. Confira os campos do registro.",
+      unavailable: "O Firebase está temporariamente indisponível. Verifique a conexão e tente novamente.",
     };
     const mensagem = mensagensErro[codigoErro] || error?.message || "O Firestore recusou a gravação.";
     alert(`${mensagem}\n\nCódigo: ${codigoErro}\nDetalhe: ${error?.message || "Sem detalhes adicionais."}`);
@@ -366,13 +486,20 @@ placaForm.addEventListener("submit", async (event) => {
 
 limparBotao.addEventListener("click", limparFormulario);
 
-verificarAutenticacao();
-carregarPlacas().then(() => {
-  carregarEdicaoSeHouver();
-});
+if (migrarImagensBotao) {
+  migrarImagensBotao.addEventListener("click", async () => {
+    if (!isAdminUser(auth.currentUser)) return;
+    if (!confirm("Migrar imagens antigas do Firestore para o Firebase Storage?")) return;
 
-carregarPlacas();
+    try {
+      await migrarImagensAntigas();
+    } catch (error) {
+      console.error("Erro ao migrar imagens antigas:", error);
+      alert("Não foi possível migrar as imagens. Verifique a configuração do Firebase Storage e tente novamente.");
+    }
+  });
+}
+
 verificarAutenticacao();
-carregarEdicaoSeHouver();
 
 window.fazerLogout = fazerLogout;
