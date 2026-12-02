@@ -1,4 +1,4 @@
-import { auth, db, isAdminUser } from "./firebase.js";
+import { auth, db, storage, isAdminUser } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import {
   collection,
@@ -10,11 +10,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
   deleteObject,
-  refFromURL,
+  ref as storageRef,
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js";
 
 const mural = document.getElementById("mural");
 const placasCount = document.getElementById("placasCount");
+const adicionarPlacaLink = document.getElementById("adicionarPlacaLink");
 const filtrosPlacas = document.getElementById("filtrosPlacas");
 const buscaPlaca = document.getElementById("buscaPlaca");
 const filtroCurso = document.getElementById("filtroCurso");
@@ -288,7 +289,7 @@ async function removerPlaca(id) {
     await deleteDoc(doc(db, PLACAS_COLLECTION, id));
     if (placa.imageData?.startsWith("https://firebasestorage.googleapis.com/")) {
       try {
-        await deleteObject(refFromURL(placa.imageData));
+        await deleteObject(storageRef(storage, placa.imageData));
       } catch (storageError) {
         console.warn("A placa foi removida, mas a imagem não pôde ser excluída do Storage:", storageError);
       }
@@ -330,6 +331,9 @@ if (filtrosPlacas) {
 
 onAuthStateChanged(auth, (user) => {
   usuarioAutenticado = isAdminUser(user);
+  if (adicionarPlacaLink) {
+    adicionarPlacaLink.hidden = !usuarioAutenticado;
+  }
   renderizarMural();
 });
 

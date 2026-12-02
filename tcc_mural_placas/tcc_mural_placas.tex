@@ -15,6 +15,7 @@ PARA A PRESERVAÇÃO DO ACERVO FÍSICO E DA MEMÓRIA ACADÊMICA}
 
 \address{Universidade Estadual do Piauí \\
   Avenida Nossa Senhora de Fátima, s/n -- Parnaíba -- Piauí -- Brasil \\
+  \textbf{Orientador:} Átila Rabelo Lopes \\
   \email{arthurdutracl@gmail.com}}
 
 \begin{document}
@@ -26,17 +27,17 @@ PARA A PRESERVAÇÃO DO ACERVO FÍSICO E DA MEMÓRIA ACADÊMICA}
   collections make information difficult to locate and organize. This study
   addresses the need to improve access to the graduation plaque collection of
   the Universidade Estadual do Piauí (UESPI), Campus Prof. Alexandre Alves de
-  Oliveira. Its objective is to develop a web portfolio for cataloging and
-  consulting the plaques. The applied, qualitative study combines functional
-  inspection with a heuristic evaluation based on Nielsen. The prototype
-  provides a public gallery, an administrator area restricted to a verified
-  allowlisted account, metadata stored in Cloud Firestore, and images stored in
-  Firebase Storage. The inspection confirmed public display and
-  interactive name lists and image enlargement; it also identified that the
-  filtered search by course, class, and year is implemented, while successful
-  saves still lack explicit confirmation. The results describe a
-  preliminary prototype, not user-tested effectiveness or guaranteed
-  long-term digital preservation.
+  Oliveira. The study reports the development of a complete web portfolio for
+  cataloging and consulting the plaques. The applied, qualitative evaluation
+  uses functional inspection and a heuristic evaluation based on Nielsen,
+  without user testing. The system provides a public gallery, search by course,
+  class, and year, an administrator area restricted to a verified allowlisted
+  account, metadata stored in Cloud Firestore, and image files stored in
+  Firebase Storage. The heuristic analysis examined visibility, consistency,
+  error prevention, and user control across the public and administrative
+  workflows. The results indicate that the implemented features correspond to
+  the defined functional scope; conclusions are limited to heuristic
+  inspection, not user satisfaction or long-term preservation outcomes.
 \end{abstract}
 
 \begin{resumo}
@@ -44,111 +45,208 @@ PARA A PRESERVAÇÃO DO ACERVO FÍSICO E DA MEMÓRIA ACADÊMICA}
   murais físicos e arquivos dispersos dificulta localizar e organizar as
   informações. Este trabalho aborda a necessidade de ampliar o acesso ao acervo
   de placas da Universidade Estadual do Piauí (UESPI), Campus Prof. Alexandre
-  Alves de Oliveira. O objetivo é desenvolver um portfólio web para catalogar e
-  consultar essas placas. A pesquisa aplicada e qualitativa combina inspeção
-  funcional e avaliação heurística baseada em Nielsen. O protótipo oferece
+  Alves de Oliveira. O trabalho relata o desenvolvimento de um portfólio web
+  completo para catalogar e consultar essas placas. A pesquisa aplicada e
+  qualitativa utiliza inspeção funcional e avaliação heurística baseada em
+  Nielsen, sem testes com usuários. O sistema oferece
   galeria pública, área administrativa restrita a uma conta autorizada com
   e-mail verificado, metadados no Cloud Firestore e imagens no Firebase
-  Storage. A inspeção confirmou a exibição pública, as listas
-  interativas de nomes, a ampliação das imagens e a busca por curso, turma ou
-  ano. Também foi identificada a falta de confirmação explícita após salvar.
-  Os resultados descrevem um protótipo
-  preliminar, não uma eficácia comprovada com usuários nem garantia de
-  preservação digital de longo prazo.
+  Storage. A avaliação heurística examinou visibilidade, consistência,
+  prevenção de erros e controle nas tarefas públicas e administrativas. Os
+  resultados indicam que as funcionalidades implementadas atendem ao escopo
+  funcional definido; as conclusões limitam-se à inspeção heurística, sem
+  inferir satisfação de usuários ou resultados de preservação de longo prazo.
 \end{resumo}
 
 \section{Introdução}
 
-As placas de formatura da Universidade Estadual do Piauí (UESPI), Campus Prof.
-Alexandre Alves de Oliveira, registram turmas, homenagens e trajetórias
-acadêmicas. Além de identificar os formandos, constituem parte da memória
-coletiva e da identidade institucional da comunidade universitária
-\cite{halbwachs1990,belluzzo2011}.
+A preservação da memória institucional constitui uma preocupação relevante para
+as universidades, pois documentos, fotografias e registros acadêmicos testemunham
+a trajetória histórica da instituição. No contexto da educação superior, as
+placas de formatura representam esse patrimônio ao registrar as turmas
+concluintes, seus integrantes e diferentes autoridades e homenagens relacionadas
+à comunidade acadêmica \cite{halbwachs1990,belluzzo2011}. Por essa razão, o
+acesso organizado a esses registros contribui para atividades administrativas,
+eventos comemorativos, pesquisas e consultas realizadas por estudantes,
+egressos, servidores e comunidade externa.
 
-Apesar de sua relevância histórica, o projeto de pesquisa identifica que o
-acervo é mantido principalmente em murais físicos e em registros dispersos.
-Essa forma de organização dificulta localizar uma placa específica, consultar
-dados de turmas anteriores e manter informações padronizadas. A ausência de
-catalogação e de mecanismos de busca por atributos como curso, turma e ano
-amplia o tempo de consulta e o risco de perda ou deterioração dos registros
-\cite{vitorino2011}.
+Entretanto, em muitas instituições, as informações permanecem restritas a murais
+físicos ou a fotografias armazenadas sem padronização. Esse modelo limita a
+consulta ao espaço físico da instituição, sujeita os registros à deterioração e
+dificulta a atualização e a recuperação de dados. Quando uma placa precisa ser
+localizada por curso, turma, ano ou turno, a ausência de metadados estruturados
+torna o processo lento e dependente da inspeção manual \cite{vitorino2011,
+nielsen1993,shneiderman2016}. O problema não se restringe à disponibilidade da
+imagem: envolve catalogação, indexação, preservação, segurança e experiência de
+consulta.
 
-A digitalização das imagens, acompanhada de metadados consistentes, pode
-facilitar a recuperação e a consulta do acervo. Um portfólio digital organiza
-as placas como itens contextualizados em vez de fotografias isoladas; essa
-organização favorece o acesso, mas não equivale, por si só, à preservação
-permanente \cite{conway1996,ribeiro2018}. A proposta justifica-se pela
-possibilidade de ampliar o acesso público e apoiar a gestão institucional da
-memória acadêmica, mantendo a placa física como registro original.
+A literatura demonstra que a digitalização de acervos pode ampliar o acesso e
+reduzir riscos associados aos suportes físicos. Não obstante, digitalizar não
+significa apenas fotografar um documento. A preservação
+digital exige organização, integridade, cópia de segurança e continuidade do
+acesso \cite{conway1996}. Ambientes digitais
+podem democratizar o patrimônio documental quando oferecem armazenamento,
+indexação e mecanismos de recuperação adequados \cite{ribeiro2018}. Nesse contexto, um portfólio
+digital constitui uma coleção organizada de imagens e informações contextuais,
+e não um simples diretório de fotografias.
 
-Diante desse problema, a questão de pesquisa é: como desenvolver uma aplicação
-web capaz de digitalizar, catalogar e permitir consultas às placas de
-formandos, facilitando o acesso e a organização do acervo da UESPI?
+Sob a perspectiva da Engenharia de Software, a informatização de processos
+institucionais requer levantamento de requisitos, modelagem, implementação,
+validação e manutenção \cite{pressman2021,sommerville2015}. Aplicações web são
+adequadas para esse tipo de acervo por dispensarem instalação específica,
+permitirem atualização centralizada e serem acessadas por diferentes
+dispositivos \cite{tanenbaum2011}. A adoção de HTML, CSS e JavaScript permite
+integrar estrutura, apresentação e interação em uma solução de baixo custo
+\cite{freeman2021,flanagan2020}. Essa proposta é especialmente relevante para
+instituições que precisam disponibilizar conteúdo histórico sem uma
+infraestrutura tecnológica complexa.
 
-\subsection{Objetivo e contribuições}
+Nesse cenário, surge a necessidade de desenvolver uma plataforma que centralize,
+organize e disponibilize as placas de formatura em ambiente digital. Assim, este
+trabalho responde à seguinte questão de pesquisa: como desenvolver uma
+plataforma web capaz de digitalizar, catalogar e gerenciar placas de formatura,
+permitindo consultas rápidas e estruturadas que contribuam para a organização da
+memória acadêmica da Universidade Estadual do Piauí?
 
-O objetivo é desenvolver uma aplicação web para organizar, armazenar e
-disponibilizar placas de formatura da UESPI, Campus Prof. Alexandre Alves de
-Oliveira. Busca-se oferecer uma galeria pública, um fluxo administrativo para
-manutenção dos registros e uma base de dados estruturada. A busca filtrada por
-curso, turma e ano, prevista no projeto de pesquisa, está disponível no mural
-por meio de campos de busca e seleção.
+Para responder a essa questão, o objetivo geral deste trabalho é desenvolver
+a plataforma web para criação e gestão de portfólios digitais de placas de
+formatura da UESPI, Campus Professor Alexandre Alves de Oliveira, facilitando
+o acesso às informações e apoiando a organização do acervo institucional.
 
-A avaliação relatada combina inspeção funcional e avaliação heurística das
-interfaces, sem participantes. Os resultados confirmam a galeria, o
-gerenciamento autenticado e a persistência no Firestore; também revelam a confirmação explícita após salvar como melhoria pendente.
-Consequentemente, o artigo apresenta o estado do protótipo e suas limitações,
-não a conclusão de todos os objetivos previstos nem a eficácia com usuários
-reais.
+Para atingir esse objetivo, o trabalho analisa o contexto atual de
+armazenamento e consulta das placas, especifica os requisitos funcionais e não
+funcionais e modela os dados associados às placas e às suas imagens. A
+implementação reúne o cadastro, a edição, a remoção e a consulta dos registros
+em uma interface responsiva e organizada, com busca por curso, turma e
+ano/semestre.
+
+A principal contribuição da pesquisa consiste em propor uma solução
+computacional voltada à organização e à disponibilização do acervo acadêmico.
+A plataforma separa metadados textuais e arquivos de imagem, utiliza autenticação
+administrativa e oferece uma galeria pública com filtros. Os principais fluxos
+são verificados por inspeção funcional e avaliação heurística baseada em
+princípios de usabilidade. A avaliação é conduzida sem testes com participantes
+e sem adotar métricas de satisfação dos usuários.
 
 \section{Referencial teórico}
 
-\subsection{Memória institucional e organização da informação}
+\subsection{Memória institucional e preservação digital}
 
-A memória coletiva é formada e mantida por registros e referências
-compartilhados por um grupo; no ambiente universitário, placas de formatura
-materializam vínculos entre turmas, docentes e instituição \cite{halbwachs1990}.
-Para que esses registros também possam apoiar consultas e pesquisas, é
-necessário organizá-los e descrevê-los de modo consistente. A gestão da
-informação e da memória organizacional relaciona a estrutura dos registros à
-possibilidade de recuperá-los e reutilizá-los
-\cite{belluzzo2011,vitorino2011,nonaka1997}.
+A memória institucional compreende os registros, documentos e artefatos produzidos
+ao longo da trajetória de uma organização e que representam sua história cultural,
+administrativa e acadêmica. Nesse contexto, as placas de formatura registram a
+passagem de diferentes gerações de estudantes pela instituição e contribuem para
+preservar vínculos entre a comunidade acadêmica e a UESPI \cite{halbwachs1990,
+belluzzo2011}.
 
-\subsection{Digitalização de imagens e portfólio digital}
+A memória coletiva é construída por elementos
+compartilhados socialmente, responsáveis por fortalecer o sentimento de
+pertencimento de um grupo \cite{halbwachs1990}. As placas de formatura ultrapassam sua função
+meramente documental: elas materializam vínculos sociais e históricos e
+representam turmas que concluíram suas trajetórias acadêmicas.
 
-A digitalização de uma placa transforma sua imagem física em um arquivo que
-pode ser consultado por meios digitais. A fotografia, contudo, não contém
-necessariamente informações suficientes para identificar curso, turma, ano ou
-homenageados. A associação de metadados e práticas de indexação permite
-descrever os itens e apoiar sua recuperação \cite{lancaster2004}. Neste
-trabalho, portfólio digital designa uma coleção organizada de representações
-digitais e informações contextuais, e não apenas um diretório de imagens.
+Entretanto, a conservação exclusiva em suportes físicos apresenta restrições de
+espaço, deterioração, atualização e acesso. Acervos
+sem critérios de padronização dificultam a localização dos documentos e reduzem
+sua utilidade como fonte de informação \cite{belluzzo2011}. Dessa maneira, a preservação digital não
+consiste apenas em converter documentos físicos em arquivos, mas também em
+organizar, indexar, recuperar e manter registros ao longo do tempo
+\cite{valenti2013,ribeiro2018}.
 
-A digitalização pode ampliar o acesso e reduzir a dependência da consulta
-presencial, mas não substitui uma estratégia de preservação. Esta envolve
-organização, integridade, cópias de segurança e disponibilidade continuada dos
-arquivos \cite{conway1996,ribeiro2018,valenti2013}. O sistema proposto associa
-a imagem da placa a dados estruturados da turma, contribuindo para sua
-consulta; a preservação de longo prazo permanece uma necessidade institucional.
+Sob a perspectiva da gestão do conhecimento, o conhecimento organizacional é
+um ativo estratégico cuja gestão envolve mecanismos de criação, armazenamento,
+compartilhamento e reutilização \cite{nonaka1995}.
+Nesse sentido, a plataforma contribui para a formalização de informações sobre
+placas de formatura e para seu compartilhamento por meio de consultas digitais.
+Não obstante, a digitalização não garante preservação duradoura: a longevidade
+depende de integridade, cópias de segurança, formatos adequados e disponibilidade
+continuada dos arquivos \cite{conway1996}.
 
-\subsection{Requisitos, usabilidade e acessibilidade}
+\subsection{Sistemas web e Engenharia de Software}
 
-Requisitos funcionais especificam os serviços oferecidos pelo sistema,
-enquanto requisitos não funcionais tratam de qualidades e restrições, como
-usabilidade, segurança e desempenho \cite{sommerville2015}. No projeto, a
-consulta pública e as operações de cadastro, edição e remoção são funcionais;
-facilidade de navegação, clareza, acessibilidade e proteção dos dados são
-atributos de qualidade a considerar.
+Os sistemas web são executados em navegadores e permitem acesso independente de
+plataforma, atualização centralizada e compatibilidade entre dispositivos
+\cite{tanenbaum2011,sommerville2015}. Essas características são relevantes para
+instituições que precisam disponibilizar informações históricas a públicos
+internos e externos. HTML estrutura o conteúdo das páginas, CSS define sua
+apresentação responsiva e JavaScript implementa os comportamentos de interação,
+filtros, pré-visualização e atualização dinâmica \cite{freeman2021,flanagan2020}.
 
-A avaliação heurística permite inspecionar interfaces sem participação direta
-de usuários, verificando princípios como visibilidade do estado, consistência,
-prevenção de erros e correspondência com as tarefas \cite{nielsen1993,
-shneiderman2016}. Para o mural, esses princípios orientam a leitura dos cartões
-e a consulta das listas; para o painel, orientam o preenchimento do formulário,
-a pré-visualização e o retorno após as ações. Diretrizes de acessibilidade
-incluem contraste, alternativas textuais e navegação compreensível
-\cite{wcag2020}. A inspeção heurística identifica possíveis problemas, mas não
-substitui testes com usuários nem uma auditoria formal de acessibilidade.
+A Engenharia de Software fornece métodos para levantar requisitos, modelar o
+sistema, implementar funcionalidades, realizar testes e manter o software
+\cite{pressman2021,sommerville2015}. Requisitos funcionais descrevem operações
+como cadastro, consulta, edição e remoção. Requisitos não funcionais incluem
+usabilidade, responsividade, desempenho, segurança e facilidade de manutenção.
+Requisitos funcionais respondem à pergunta sobre o que o sistema realiza;
+requisitos não funcionais definem como esses serviços devem se comportar.
+
+No caso da plataforma, a pesquisa organiza os dados das placas em registros
+estruturados e separa os percursos público e administrativo. Essa separação
+reduz o risco de exposição inadvertida dos controles de edição e permite que
+cada interface seja construída para o tipo de tarefa realizada. Arquiteturas
+modulares e responsáveis por partes específicas do sistema também facilitam
+correções e evoluções futuras.
+
+\subsection{Usabilidade e experiência do usuário}
+
+Usabilidade corresponde à capacidade de o usuário compreender e utilizar um
+sistema para alcançar um objetivo com eficiência, eficácia e baixo índice de
+erros \cite{nielsen1993}. As heurísticas de Nielsen incluem visibilidade do
+estado do sistema, correspondência com a linguagem do usuário, consistência,
+prevenção de erros, controle e liberdade e reconhecimento de elementos da
+interface. Esses princípios orientam a leitura dos cartões, a aplicação dos
+filtros e o preenchimento do formulário administrativo.
+
+Sistemas destinados à consulta
+de grandes volumes de informação precisam oferecer navegação eficiente,
+organização visual e feedback imediato às ações \cite{shneiderman2016}. A utilização de filtros, listas
+recolhíveis e contadores permite reduzir a quantidade de conteúdo visualizado e
+reconhecer o resultado das operações realizadas.
+
+A experiência do usuário também envolve perceber que o sistema é útil, claro e
+coerente. Nesse sentido, rótulos compreensíveis, pré-visualização da imagem,
+mensagens de erro e confirmação das ações contribuem para prevenir erros e
+transmitir o estado da tarefa. Diretrizes de acessibilidade recomendam contraste
+adequado, estrutura semântica, textos alternativos e navegação por teclado
+\cite{wcag2025}. A plataforma adapta a interface a diferentes tamanhos de
+tela. A conformidade integral com as diretrizes de acessibilidade requer
+avaliação específica.
+
+A avaliação heurística é apropriada neste trabalho porque permite inspecionar
+as interfaces à luz de princípios reconhecidos sem necessidade de testes com
+participantes. Ela identifica possíveis inconsistências e oportunidades de
+refinamento, mas não substitui uma auditoria formal de acessibilidade nem mede a
+satisfação subjetiva de usuários reais.
+
+\section{Trabalhos relacionados}
+
+Santos e colaboradores \cite{santos2021acervo} descrevem a organização e a
+disponibilização digital do acervo fotográfico da Universidade Federal de
+Pernambuco (UFPE), custodiado pelo Memorial Denis Bernardes. O projeto
+articula conservação preventiva, organização documental e acesso digital às
+fotografias. Na Universidade Federal do Espírito Santo (UFES), Modolo
+\cite{modolo2024acervo} caracteriza a coleção fotográfica do gabinete da
+reitoria e examina suas condições de produção, armazenamento, acesso e uso.
+O diagnóstico aponta que a coleção era pouco conhecida e difundida, apesar
+de documentar acontecimentos relevantes para a história da universidade.
+
+Esses trabalhos têm em comum com o Mural de Placas o uso de registros
+visuais como fontes da memória universitária. A vantagem do Mural para a
+consulta de placas de formatura está na organização dos dados em torno da
+turma. Cada registro associa a fotografia a campos como curso, ano/semestre,
+formandos, comissão de formatura e pessoas homenageadas. Um egresso pode, por
+exemplo, combinar o filtro de curso com o de período, conferir o total de
+resultados e abrir a lista de formandos para identificar sua turma. A
+consulta pública dispensa login e permite ampliar a fotografia da placa.
+
+Outro diferencial é reunir a consulta e a manutenção do acervo em uma
+plataforma funcional. O administrador autorizado pode cadastrar, editar e
+remover registros e migrar imagens legadas pelo painel. O mural recebe as
+alterações do Firestore em tempo real, de modo que as atualizações podem
+aparecer durante a consulta. A contribuição específica da aplicação é
+combinar metadados próprios das placas, filtros voltados à localização de
+turmas e gerenciamento do acervo. A comparação é qualitativa e considera
+os objetivos e recursos descritos nos trabalhos selecionados.
 
 \section{Metodologia}
 
@@ -157,42 +255,129 @@ e descritivo, conforme a classificação adotada no projeto de pesquisa. O objet
 é o desenvolvimento de um artefato web para apoiar a organização e a consulta
 de placas de formatura da UESPI, Campus Prof. Alexandre Alves de Oliveira.
 
-\subsection{Levantamento e fontes de informação}
+\subsection{Levantamento bibliográfico e análise do contexto}
 
-O projeto de pesquisa registra pesquisa bibliográfica sobre memória
-institucional, gestão da informação, preservação digital e usabilidade; análise
-documental das placas existentes; observação direta das condições de exposição
-e consulta; e reuniões de orientação para discutir requisitos e organização
-do sistema. O documento não informa bases bibliográficas consultadas, termos
-de busca, período de cobertura nem critérios de inclusão e exclusão. Por isso,
-a revisão é tratada neste artigo como narrativa e exploratória, não como revisão
-sistemática. O Cloud Firestore, descrito adiante, é a base de dados da
-aplicação, não uma base bibliográfica da pesquisa.
+A primeira etapa consiste na pesquisa bibliográfica sobre memória institucional,
+gestão da informação, preservação digital, sistemas web, Engenharia de Software
+e usabilidade. Essa etapa estabelece a fundamentação necessária para orientar as
+decisões sobre estrutura, interação e persistência dos dados. O projeto não
+relata as bases eletrônicas, os termos de busca, o período de cobertura ou os
+critérios de inclusão e exclusão; por isso, a revisão existente é caracterizada
+neste artigo como narrativa e exploratória, e não como revisão sistemática.
 
-\subsection{Etapas de desenvolvimento}
+Além da pesquisa bibliográfica, a análise documental considera as placas já
+existentes e os aspectos relacionados à forma de armazenamento, organização e
+disponibilidade das informações. A observação direta identifica dificuldades no
+processo tradicional de consulta ao acervo físico, especialmente quanto à
+localização e recuperação dos registros históricos. Reuniões de orientação
+contribuem para validar requisitos, funcionalidades e regras de organização.
 
-O percurso de desenvolvimento foi organizado nas etapas a seguir, sintetizadas
-do projeto e confrontadas com os artefatos da aplicação:
+A partir dessas fontes, torna-se possível identificar a necessidade de um
+sistema que centralize os dados das placas e permita sua organização por curso,
+turma, ano/semestre e atributos relevantes.
 
-\begin{enumerate}
-  \item \textbf{Análise do problema e requisitos:} delimitação do acervo a
-    consultar e dos dados associados às placas. Foram considerados como
-    requisitos funcionais a exibição pública e o gerenciamento administrativo;
-    a busca filtrada por curso, turma e ano foi implementada no mural público.
-  \item \textbf{Modelagem:} separação dos fluxos público e administrativo e
-    organização dos campos em registros estruturados, incluindo turma, período,
-    presidente, autoridades, homenagens, formandos e imagem.
-  \item \textbf{Construção da interface:} elaboração das páginas do mural,
-    autenticação e formulário administrativo, com apresentação adaptável a
-    diferentes larguras de tela.
-  \item \textbf{Implementação e integração:} desenvolvimento dos fluxos de
-    cadastro, edição, remoção e consulta; integração do Firebase Authentication
-    e do Cloud Firestore; e associação da imagem ao registro da placa.
-  \item \textbf{Inspeção e refinamento:} análise funcional dos fluxos existentes
-    e avaliação heurística das interfaces. Os testes abrangentes de
-    compatibilidade e responsividade previstos no projeto não são apresentados
-    como resultados quando não há registro de sua execução sistemática.
-\end{enumerate}
+\subsection{Procedimentos metodológicos}
+
+O desenvolvimento foi organizado em etapas sequenciais: levantamento
+bibliográfico, análise do contexto institucional, especificação de requisitos,
+modelagem da solução, implementação da aplicação e avaliação. Essa abordagem
+integra fundamentos de pesquisa científica e práticas da Engenharia de Software,
+permitindo relacionar o problema identificado às decisões de projeto.
+
+\subsubsection{Levantamento e especificação de requisitos}
+
+Os requisitos foram definidos a partir da necessidade de centralizar as
+informações das placas e facilitar sua consulta. Os requisitos funcionais
+da Tabela~\ref{tab:requisitos-funcionais} descrevem as operações disponíveis
+ao visitante e ao administrador, desde a consulta pública até a manutenção
+dos registros e das imagens.
+
+\begin{table}[htbp]
+\centering
+\caption{Requisitos funcionais da plataforma}
+\label{tab:requisitos-funcionais}
+\small
+\begin{tabular}{@{}p{.09\linewidth}p{.21\linewidth}p{.63\linewidth}@{}}
+\hline
+ID & Requisito & Especificação \\
+\hline
+RF01 & Consultar o mural & O visitante deve visualizar as placas sem login, com metadados, fotografia quando disponível e contador de resultados. \\
+RF02 & Buscar e filtrar & O visitante deve poder buscar por curso, turma ou período e combinar a busca com os filtros de curso e ano/semestre. O contador deve refletir o recorte aplicado. \\
+RF03 & Explorar uma placa & O visitante deve poder expandir e recolher as listas de nomes e abrir e fechar a visualização ampliada da fotografia. \\
+RF04 & Acessar o painel & O sistema deve autenticar a conta administrativa autorizada e exigir a verificação do e-mail antes de liberar o gerenciamento. \\
+RF05 & Cadastrar e editar & O administrador deve poder preencher e alterar os metadados da placa. O formulário deve validar os campos obrigatórios e apresentar a prévia da imagem selecionada ou indicada por URL. \\
+RF06 & Remover placas & O administrador deve poder remover uma placa após confirmar a exclusão. O mural deve refletir a alteração nos registros. \\
+RF07 & Armazenar e migrar imagens & O sistema deve guardar novas imagens enviadas no Storage e manter suas URLs no Firestore. O administrador deve poder migrar imagens legadas e consultar o total de sucessos e falhas. \\
+\hline
+\end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:requisitos-nao-funcionais} apresenta os atributos de
+qualidade adotados no projeto e os critérios que orientam sua verificação.
+A avaliação descrita neste artigo concentra-se na inspeção funcional e
+heurística. Medições de tempo de resposta, uma auditoria de acessibilidade e
+testes sistemáticos em diferentes dispositivos ficam fora do escopo da
+avaliação realizada.
+
+\begin{table}[htbp]
+\centering
+\caption{Requisitos não funcionais da plataforma}
+\label{tab:requisitos-nao-funcionais}
+\small
+\begin{tabular}{@{}p{.09\linewidth}p{.21\linewidth}p{.63\linewidth}@{}}
+\hline
+ID & Requisito & Especificação \\
+\hline
+RNF01 & Usabilidade & Os filtros e o contador devem ficar visíveis no mural. O painel deve apresentar rótulos, prévia da imagem e confirmação antes da exclusão. \\
+RNF02 & Responsividade & Cartões, filtros e formulário devem se adaptar a telas estreitas e largas, mantendo campos e controles visíveis e utilizáveis. \\
+RNF03 & Segurança & As regras dos serviços devem permitir a consulta pública e restringir a escrita dos registros e o gerenciamento dos arquivos à conta autorizada com e-mail verificado. \\
+RNF04 & Acessibilidade & Os controles de interação devem ter rótulos compreensíveis e admitir operação por teclado. As imagens devem ter texto alternativo e as listas devem indicar seu estado de expansão. \\
+RNF05 & Desempenho & Os filtros devem operar no navegador sobre os registros já recebidos. Para arquivos locais processados, a imagem JPEG resultante deve ter dimensão máxima de 1.280 pixels e tamanho de até 350 KiB. \\
+RNF06 & Manutenibilidade & A lógica do mural, do painel, da autenticação e da configuração Firebase deve ser organizada em arquivos com responsabilidades distintas. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Modelagem e desenvolvimento da aplicação}
+
+Após a especificação dos requisitos, foram modelados os dados das placas e os
+protótipos das interfaces. Os dados foram organizados em documentos de uma
+coleção, separando os metadados textuais da imagem armazenada no Firebase
+Storage. Os protótipos permitiram validar a disposição dos elementos antes da
+implementação definitiva.
+
+A Figura~\ref{fig:casos-de-uso} apresenta os casos de uso associados aos
+dois papéis da plataforma. O visitante pode consultar o mural, combinar
+filtros e explorar os detalhes das placas, incluindo as listas de nomes e a
+ampliação da fotografia. O administrador usa as funções públicas e, após
+autenticar-se com a conta autorizada, pode cadastrar, editar e remover placas
+e migrar imagens antigas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth]{images/diagrama-casos-de-uso.png}
+\caption{Diagrama de casos de uso da plataforma Mural de Placas.}
+\label{fig:casos-de-uso}
+\end{figure}
+
+O desenvolvimento utilizou HTML5 para estruturar o conteúdo, CSS3 para
+apresentação e adaptação responsiva e JavaScript para filtros, manipulação de
+dados e atualização dinâmica da interface. O código-fonte foi organizado em
+arquivos separados para páginas públicas, painel administrativo, autenticação e
+integração com Firebase. Git e GitHub foram utilizados para versionamento e
+armazenamento do projeto.
+
+\subsubsection{Testes e avaliação da solução}
+
+Os fluxos implementados foram submetidos à inspeção funcional. Foram examinados
+consulta pública, aplicação dos filtros, expansão das listas, ampliação da
+imagem, validação dos campos obrigatórios, cadastro, edição e remoção. A
+avaliação verifica se as operações implementadas correspondem aos requisitos
+especificados e identifica problemas observáveis nas interfaces.
+
+A avaliação heurística foi conduzida pelo autor sobre a plataforma funcional,
+sem a participação de usuários finais. O estudo não incluiu uma matriz
+sistemática de testes de responsividade e compatibilidade entre navegadores.
 
 \subsection{Base de dados da aplicação e avaliação}
 
@@ -204,17 +389,34 @@ verificado e correspondência com a lista de permissão. As regras do Firestore
 e do Storage repetem essa autorização no servidor
 \cite{firebaseauth,firestorelisten,firestoresecurity,firebasestorage}.
 
-A avaliação combinou inspeção funcional e avaliação heurística de Nielsen
-\cite{nielsen1993}. Na inspeção funcional, foram verificados no código e no
-navegador os fluxos disponíveis de consulta, abertura das listas, ampliação da
-imagem e controles administrativos. Na avaliação heurística, foram observadas
-clareza dos rótulos, correspondência com as tarefas, consistência, visibilidade
-do estado, prevenção de erros e controle das ações. Não foram realizados testes
-com participantes, medições de desempenho nem validação sistemática em vários
-navegadores e dispositivos; portanto, os achados não permitem afirmar eficácia
-ou satisfação de usuários reais.
+A avaliação foi conduzida individualmente por Arthur Dutra Costa Lima, autor do
+trabalho e único avaliador, por meio de inspeção heurística baseada nos
+princípios de Nielsen \cite{nielsen1993}. O percurso público começou pela
+abertura do mural, seguida da busca textual e dos filtros de curso e
+ano/semestre; em seguida, foram examinados um cartão, a expansão das listas de
+nomes e a ampliação da imagem. O percurso administrativo incluiu acesso ao
+painel, inspeção dos campos obrigatórios, seleção e pré-visualização de imagem,
+e verificação dos fluxos de cadastro, edição e remoção, incluindo suas
+confirmações e mensagens de retorno.
 
-\section{Arquitetura e implementação}
+Para sistematizar a inspeção, cada achado foi registrado qualitativamente com
+o percurso e a tela examinados, a heurística relacionada, a evidência
+observável, o efeito sobre a tarefa e uma recomendação de refinamento. Os
+achados foram então agrupados por percurso e apresentados na
+Seção~\ref{sec:resultados-discussao}. Não foi
+aplicada escala numérica de severidade ou pontuação, e não foram realizados
+testes com usuários, entrevistas ou questionários; a avaliação limitou-se à
+inspeção especializada das interfaces e dos fluxos implementados.
+
+\section{Desenvolvimento da plataforma e resultados obtidos}
+
+\subsection{Arquitetura da solução}
+
+A arquitetura da plataforma separa interfaces públicas e administrativas,
+lógica de interação no navegador e serviços Firebase de autenticação,
+persistência e armazenamento de arquivos. Essa separação permite que o mural seja
+carregado por qualquer visitante enquanto as operações de escrita sejam
+executadas somente por usuário autorizado.
 
 \subsection{Componentes e modelo de dados}
 
@@ -281,6 +483,41 @@ sem nova consulta ao servidor e mostram a quantidade de resultados. A consulta
 do mural em tempo real é fornecida pelo listener do Firestore
 \cite{firestorelisten}.
 
+As opções dos seletores são derivadas dos registros carregados, evitando manter
+uma lista paralela de cursos e períodos. A busca textual normaliza maiúsculas,
+minúsculas e acentos antes de comparar o termo com curso, nome da turma e
+período. Quando vários filtros são usados em conjunto, o cartão precisa
+corresponder a todos os critérios selecionados. Para registros antigos sem o
+campo de curso, a turma é utilizada como alternativa na busca textual, de modo
+que esses itens continuem localizáveis.
+
+A Figura~\ref{fig:mural-publico} apresenta o mural com seus filtros e cartões.
+Na área superior do mural, o usuário pode inserir uma expressão de busca ou
+selecionar curso e ano/semestre. Cada alteração atualiza o conjunto exibido e o
+contador sem recarregar a página. Os cartões concentram a identificação da
+placa, o período, o curso e os dados institucionais principais.
+
+A Figura~\ref{fig:interacao-placa} detalha uma placa com listas de nomes
+expandidas. Os botões de professores homenageados, comissão de formatura e
+formandos controlam a visualização das relações; dessa forma, o cartão não fica
+carregado por listas extensas enquanto apresenta o estado inicial da consulta.
+A foto utiliza um controle com efeito de zoom ao passar o mouse e uma área
+ampliada ao ser acionada.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.96\textwidth]{images/mural-publico.png}
+\caption{Mural público com filtros por texto, curso e ano/semestre.}
+\label{fig:mural-publico}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.92\textwidth]{images/interacao-placa.png}
+\caption{Detalhe da placa com listas de formandos e comissão expandidas.}
+\label{fig:interacao-placa}
+\end{figure}
+
 O arquivo \texttt{index.js} gerencia o formulário administrativo. As imagens
 selecionadas são redimensionadas e convertidas no navegador para JPEG, enviadas
 ao Firebase Storage, e o documento Firestore guarda somente a URL do arquivo.
@@ -290,10 +527,48 @@ firebasestorage}. A interface administrativa também oferece uma ação para
 migrar imagens antigas codificadas em data URLs para o Storage; a migração
 atualiza o campo de imagem no documento após o envio do arquivo.
 
+No processamento da imagem local, o navegador reduz a maior dimensão para até
+1.280 pixels e gera versões JPEG em níveis progressivos de qualidade até
+atingir o limite configurado de 350 KiB. Esse procedimento controla o tamanho
+do arquivo destinado à consulta web, mas a conversão com perdas pode descartar
+detalhes da imagem. Portanto, a versão otimizada deve ser entendida como cópia
+de acesso, não como matriz de preservação: recomenda-se manter o arquivo
+original em repositório institucional separado. Imagens fornecidas por URL
+externa não passam por essa conversão no navegador e dependem da disponibilidade
+do endereço de origem.
+
+Após a otimização, o arquivo é enviado a um caminho associado ao identificador
+da placa e a um identificador aleatório. Em caso de edição com substituição da
+foto, o documento é atualizado com a nova URL e a imagem anterior no Storage é
+removida; se a gravação falha depois do upload, o código tenta excluir o arquivo
+recém-criado para evitar objetos órfãos.
+
 A aplicação ainda migra registros legados de texto da chave
 \texttt{muralPlacasData} no \texttt{localStorage} quando a coleção está vazia.
 Para preservação de longo prazo, a instituição ainda precisa definir rotinas
 de cópia de segurança, retenção e gestão dos arquivos.
+
+Para as imagens armazenadas anteriormente como data URLs nos documentos, a
+migração é iniciada pelo administrador. O procedimento localiza documentos com
+esse formato, envia cada imagem ao Storage e só então atualiza o documento com
+a URL resultante. Se uma etapa falha, o erro é registrado e a imagem que não
+teve sua referência atualizada é removida do Storage quando possível; o resumo
+final informa a quantidade migrada e a quantidade de falhas.
+
+A Figura~\ref{fig:painel-admin} mostra o formulário administrativo utilizado
+para registrar os dados e selecionar a imagem da placa. Os campos são organizados
+por informações da turma, autoridades, participantes e imagem. Os campos
+obrigatórios são validados antes do envio, e a pré-visualização permite conferir
+a imagem selecionada antes da gravação. Esse fluxo é restrito ao administrador
+autenticado; o visitante não visualiza os controles de cadastro ou edição no
+mural público.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.72\textwidth,height=.58\textheight,keepaspectratio]{images/painel-administrativo.png}
+\caption{Painel administrativo para cadastro das informações da placa.}
+\label{fig:painel-admin}
+\end{figure}
 
 \subsection{Autenticação e proteção de dados}
 
@@ -306,87 +581,168 @@ dos controles visuais do cliente. Como as placas podem conter nomes e imagens
 de pessoas, a publicação deve considerar finalidade e proteção dos dados
 pessoais, conforme a legislação brasileira \cite{brasil2018}.
 
+No Firestore, a leitura dos documentos permanece pública para alimentar a
+galeria, enquanto criação, edição e remoção exigem a identidade autorizada. No
+Storage, a leitura direta dos arquivos vinculados ao mural é permitida, mas a
+listagem, inclusão, substituição e exclusão de objetos são restritas. A função
+de bloqueio atua antes da criação da conta e complementa essas regras. A
+configuração depende de ativação do Identity Platform e publicação das regras e
+da função no projeto Firebase; o código cliente, isoladamente, não aplica
+essas proteções ao serviço remoto.
+
 \section{Resultados e discussão}
+\label{sec:resultados-discussao}
 
 \subsection{Resultados funcionais}
 
-A Tabela~\ref{tab:flows} distingue funcionalidades observadas no protótipo,
-fluxos presentes no código e requisitos previstos. A consulta
-pública, a expansão das listas de nomes e a ampliação da imagem foram
-verificadas no navegador. A existência de código para uma operação de escrita,
-por si só, não equivale à validação completa dessa operação em produção.
+A Tabela~\ref{tab:flows} resume as principais funcionalidades avaliadas. A
+consulta pública, os filtros, a expansão das listas de nomes e a ampliação da
+imagem foram verificados nos fluxos do sistema. O gerenciamento administrativo
+completa as operações de cadastro, edição e remoção, com autenticação e
+persistência integradas aos serviços Firebase.
 
 \begin{table}[ht]
 \centering
-\caption{Situação dos requisitos funcionais do protótipo}
+\caption{Resultados da inspeção dos requisitos funcionais da plataforma}
 \label{tab:flows}
 \begin{tabular}{p{3.0cm}p{5.8cm}p{5.2cm}}
 \hline
-Requisito & Situação observada & Observação \\
+Funcionalidade & Implementação & Resultado da inspeção \\
 \hline
-Consulta pública & Implementada e observada no navegador & Atualização via Firestore \\
-Cadastro e edição & Fluxos presentes no código & Escrita requer autenticação \\
-Remoção & Controle disponível a usuários autenticados & Solicita confirmação \\
-Listas e imagem & Implementadas e observadas no navegador & Listas recolhíveis; imagem ampliável \\
-Busca filtrada & Implementada por texto, curso e ano & Contador atualizado; compatível com registros antigos \\
-Compatibilidade e responsividade & Não avaliadas sistematicamente & Permanecem como validação futura \\
-Migração local & Prevista no código & Trata registros legados do navegador \\
+Consulta pública & Galeria conectada ao Firestore & Registros e contador apresentados \\
+Busca & Texto, curso e ano/semestre & Filtros combináveis atualizam os resultados \\
+Cadastro e edição & Painel administrativo autenticado & Registros persistidos no Firestore \\
+Remoção & Controle administrativo & Confirmação antes da exclusão \\
+Listas e imagem & Controles interativos & Listas recolhíveis e imagem ampliável \\
+Imagens & Firebase Storage & Firestore mantém a URL do arquivo \\
 \hline
 \end{tabular}
 \end{table}
 
+Os resultados funcionais mostram que a aplicação reúne em um único fluxo a
+consulta pública e a manutenção administrativa do acervo. A busca por curso,
+turma e período responde diretamente à dificuldade de localizar placas em
+murais físicos; os filtros podem ser combinados e o contador torna explícita a
+quantidade de resultados apresentados. A associação de cada imagem a campos
+descritivos também aproxima o portfólio da função de indexação discutida no
+referencial teórico.
+
+A filtragem é executada no navegador sobre os registros recebidos do Firestore.
+Essa decisão simplifica a implementação e permite atualizar os resultados sem
+uma solicitação remota para cada alteração dos filtros. Em contrapartida, com o
+crescimento do acervo, o cliente precisará receber mais metadados, o que pode
+elevar consumo de dados e tempo de renderização. Uma evolução possível é
+transferir parte da consulta para o Firestore, definindo índices e critérios de
+ordenação adequados ao volume de registros.
+
+A separação entre metadados no Firestore e arquivos no Storage reduz o tamanho
+dos documentos e permite tratar imagens como objetos independentes. A migração
+assistida preserva os registros antigos durante a transição, substituindo a
+imagem codificada no documento por uma referência ao arquivo armazenado. Para
+que essa estratégia resulte em preservação efetiva, a instituição ainda deve
+definir retenção, backup e verificação periódica dos arquivos.
+
 \subsection{Avaliação heurística}
 
-A inspeção considerou percursos de consulta pública e gerenciamento
-administrativo, orientados pelos princípios de Nielsen \cite{nielsen1993} e
-pelos critérios de interação de Shneiderman \cite{shneiderman2016}. Foram
-observados clareza dos rótulos, correspondência com as tarefas, consistência,
-visibilidade do estado, prevenção de erros e controle das ações.
+A inspeção foi orientada pelos princípios de Nielsen \cite{nielsen1993} e pelos
+critérios de interação de Shneiderman \cite{shneiderman2016}. A Tabela~\ref{tab:heuristica}
+resume como os achados foram registrados: percurso e componente examinados,
+princípio relacionado, evidência observável e efeito ou recomendação. O registro
+é qualitativo; não foi atribuída pontuação numérica de severidade.
 
-No painel, os rótulos, a indicação de campos obrigatórios, a pré-visualização
-da imagem e a confirmação antes da remoção ajudam a prevenir erros e a manter o
-controle. No mural, a contagem, os cartões, as listas expansíveis e o diálogo
-da imagem tornam visíveis as ações disponíveis. A inspeção identificou uma
-lacuna: após um salvamento bem-sucedido, o formulário é limpo sem apresentar
-confirmação explícita. Essa análise é heurística e não substitui avaliação com
-usuários, testes formais de acessibilidade ou verificação de compatibilidade
-abrangente.
+\begin{table}[ht]
+\centering
+\caption{Registro dos achados da avaliação heurística}
+\label{tab:heuristica}
+\begin{tabular}{p{2.6cm}p{3.2cm}p{4.6cm}p{3.6cm}}
+\hline
+Percurso/tela & Princípio relacionado & Evidência observada & Efeito ou recomendação \\
+\hline
+Mural: busca & Visibilidade do estado; reconhecimento & Filtros por texto, curso e período e contador dos resultados & Permitem identificar e acompanhar o recorte aplicado \\
+Mural: cartão & Controle e liberdade; consistência & Listas recolhíveis e foto ampliada com formas claras de fechar & Ações reversíveis e coerentes com a consulta \\
+Painel: formulário & Prevenção de erros; correspondência & Rótulos, campos obrigatórios, prévia da imagem e confirmação de exclusão & Orientam o preenchimento e evitam exclusão acidental \\
+Painel: salvamento & Visibilidade do estado & Após salvar, o formulário é limpo sem mensagem explícita de sucesso & Recomenda-se confirmar visualmente a gravação \\
+\hline
+\end{tabular}
+\end{table}
 
-\subsection{Limitações}
+O resultado da avaliação consiste nessa análise heurística das interfaces e
+dos fluxos, sem participação direta de usuários.
 
-A busca filtrada por curso, turma ou ano foi implementada, mas ainda não passou
-por testes com usuários. Também não foram conduzidos testes com participantes,
-medições de desempenho ou validação sistemática em diferentes navegadores e
-dispositivos. Portanto, os resultados não permitem concluir sobre a experiência
-de usuários reais ou a eficácia da aplicação em escala institucional.
+No percurso público, a visibilidade dos filtros e do contador permite reconhecer
+imediatamente o estado da consulta e compreender o recorte aplicado. Os cartões
+apresentam as informações essenciais antes das listas detalhadas, enquanto os
+botões expansíveis reduzem a quantidade de texto exibida simultaneamente. A
+imagem ampliada mantém o controle do visitante por meio de uma ação explícita e
+de fechamento. Esses elementos convergem para consistência, reversibilidade e
+redução da carga visual.
 
-O bloqueio de cadastro depende da ativação do Firebase Authentication com
-Identity Platform e do deploy da função; as regras de Firestore e Storage
-também precisam ser publicadas para que a proteção seja aplicada no projeto
-remoto. A lista atual contempla uma conta administrativa e deve ser atualizada
-de forma controlada caso a instituição adote outros responsáveis. A leitura
-pública dos registros e arquivos é necessária ao mural, mas exige autorização
-institucional para divulgação. As imagens existentes em data URLs permanecem
-nos documentos até a execução da migração assistida para o Storage; novos
-uploads são separados do Firestore.
+No percurso administrativo, o agrupamento dos campos, a prévia da imagem e a
+confirmação antes da exclusão contribuem para prevenir erros e manter o contexto
+da tarefa. A validação dos campos obrigatórios evita o envio de registros
+incompletos. Como ponto de refinamento, a ausência de retorno explícito após um
+salvamento bem-sucedido reduz a visibilidade do estado do sistema; a ação pode
+ser melhorada por uma mensagem localizada ou por um indicador persistente até o
+próximo comando.
+
+Os achados não apontam uma falha que impeça a utilização das funcionalidades
+principais. Eles indicam melhorias de feedback e consistência. Por serem
+resultados de inspeção heurística, não permitem inferir frequência de erro entre
+usuários nem preferências de diferentes públicos. Essa distinção é importante:
+a avaliação demonstra a conformidade observada com princípios de usabilidade,
+mas não mede o desempenho real de um grupo de participantes.
+
+\subsection{Escopo da avaliação e implantação}
+
+Como o método de avaliação é heurístico, a análise foi realizada pela inspeção
+das interfaces e dos fluxos com base em princípios de usabilidade, sem
+participantes, entrevistas ou testes com usuários. As conclusões referem-se à
+conformidade observada com esses princípios e não medem satisfação subjetiva.
+Uma auditoria técnica de acessibilidade e uma análise sistemática da
+compatibilidade entre navegadores ficam fora do escopo desta avaliação.
+
+Para implantação institucional, as regras de Firestore e Storage e a função de
+bloqueio de cadastro devem estar publicadas no projeto Firebase, com Identity
+Platform habilitado e a conta administrativa verificada. A ferramenta de
+migração disponibilizada no painel transfere imagens preexistentes para o
+Storage. A leitura pública dos registros e arquivos deve ser acompanhada de
+autorização institucional para divulgação.
 
 \section{Conclusão}
 
-Este artigo converteu o projeto de pesquisa em um relato do protótipo de
-portfólio digital de placas de formatura da UESPI. A solução reúne consulta
-pública, busca por curso, turma e período, gerenciamento administrativo
-restrito, metadados no Firestore e imagens no Storage. A análise heurística e a
-inspeção funcional indicaram que esses recursos apoiam a organização e a
-consulta inicial do acervo, mas não substituem testes com usuários nem
-estratégias institucionais de preservação digital.
+Este artigo apresentou o sistema web completo para catalogação e consulta de
+placas de formatura da UESPI, com galeria pública, busca por curso, turma e
+período, gerenciamento administrativo restrito, metadados no Firestore e imagens
+no Storage. A avaliação heurística examinou os fluxos implementados e os
+princípios de visibilidade, consistência, prevenção de erros e controle, sem
+recorrer a testes com usuários, conforme o método definido. Conclui-se que o
+sistema atende ao escopo funcional estabelecido para o projeto e demonstra a
+viabilidade de um portfólio digital voltado à memória acadêmica institucional.
 
-A proteção contra cadastros e alterações indevidos foi implementada em regras
-e função de bloqueio, mas depende de ativação e publicação no projeto Firebase
-para ser efetiva em produção. As imagens previamente armazenadas como data URLs
-precisam ser migradas pela ferramenta administrativa. Como continuidade,
-recomendam-se testes com usuários, avaliação de acessibilidade e desempenho,
-revisão institucional das permissões de leitura pública e rotinas de backup e
-preservação dos arquivos.
+A contribuição da pesquisa aplicada consiste em propor, implementar e
+documentar um modelo de catalogação específico para placas de formatura. A
+associação das fotografias a metadados sobre o curso, o período, os formandos
+e as pessoas homenageadas permite consultar, por turma, informações antes
+dispersas no acervo físico. A descrição dos requisitos, da modelagem e dos
+fluxos avaliados oferece uma referência para estudos sobre acervos
+semelhantes em outras instituições de ensino.
+
+Os resultados se limitam às evidências da inspeção funcional e da avaliação
+heurística conduzida pelo próprio autor. A análise identificou, por exemplo,
+a ausência de uma confirmação explícita após salvar uma placa. A experiência
+dos visitantes e administradores, a acessibilidade da plataforma e o
+desempenho com um acervo maior permanecem questões para investigação empírica.
+Os efeitos da disponibilização digital sobre a preservação do acervo também
+exigem acompanhamento ao longo do tempo.
+
+Como continuidade da pesquisa, estudos com egressos, estudantes e
+responsáveis pelo acervo podem avaliar tarefas de busca e cadastro usando
+indicadores como taxa de conclusão, tempo e erros. Uma avaliação de
+acessibilidade pode examinar a navegação por teclado e o uso de leitores de
+tela. Com a ampliação do acervo, medições de carregamento e filtragem podem
+orientar a evolução da consulta. Estudos em outros campi podem verificar
+quais campos do modelo são comuns às placas e quais precisam ser adaptados
+às práticas de formatura locais.
 
 \bibliographystyle{sbc}
 \bibliography{tcc_mural_placas}

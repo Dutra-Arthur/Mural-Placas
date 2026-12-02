@@ -14,7 +14,6 @@ import {
   uploadBytes,
   getDownloadURL,
   deleteObject,
-  refFromURL,
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js";
 
 const placaForm = document.getElementById("placaForm");
@@ -101,7 +100,7 @@ async function prepararUrlDaImagem(imageData, imageBlob, placaId) {
 async function removerImagemDoStorage(imageUrl) {
   if (!imageUrl?.startsWith("https://firebasestorage.googleapis.com/")) return;
   try {
-    await deleteObject(refFromURL(imageUrl));
+    await deleteObject(storageRef(storage, imageUrl));
   } catch (error) {
     console.warn("Não foi possível remover a imagem antiga do Storage:", error);
   }
